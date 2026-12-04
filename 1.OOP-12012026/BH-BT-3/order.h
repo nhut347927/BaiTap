@@ -1,6 +1,8 @@
 #ifndef KMIN_ORDER_H
 #define KMIN_ORDER_H
 
+#include <string>
+
 namespace kmin {
 
 struct Order {
@@ -11,6 +13,7 @@ struct Order {
 bool addItem(Order& order, int price);
 bool addItem(Order& order, int price, int quantity);
 bool removeItem(Order& order, int price);
+std::string describe(const Order& order);
 
 }  // namespace kmin
 

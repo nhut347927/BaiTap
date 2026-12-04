@@ -29,4 +29,9 @@ bool removeItem(Order& order, int price) {
     return true;
 }
 
+std::string describe(const Order& order) {
+    return "Items: " + std::to_string(order.itemCount) + ", total: "
+           + std::to_string(order.total) + " đồng";
+}
+
 }  // namespace kmin

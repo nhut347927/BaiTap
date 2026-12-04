@@ -1,4 +1,4 @@
-# Báo Cáo Lab 01 – C++ (Tách Tệp, Namespace & Nạp Chồng)
+# Báo Cáo Lab 01 – C++ (Tách Tệp, Namespace, Nạp Chồng & `const&`)
 
 **Thư mục bài làm:** `BH-BT-3` (`order.h`, `order.cpp`, `main.cpp`)
 **Lệnh build & chạy:** `g++ -std=c++17 -Wall -Wextra main.cpp order.cpp -o till; .\till`
@@ -48,3 +48,18 @@
 - **Thí nghiệm 3B (`kmin::addItem(order, 2, 32000);`):** Biên dịch không cảnh báo và in ra `Items: 32000, total: 64000 đồng` do hai tham số cùng kiểu `int`.
 - **(a) Cách thiết kế để tránh đảo `price` và `quantity`:** Tách thành 2 kiểu riêng (`struct Price { int value; };`, `struct Quantity { int value; };`) hoặc gom vào `struct LineItem { int unitPrice; int quantity; };` để trình biên dịch báo lỗi ngay nếu truyền ngược; hoặc đặt tên hàm riêng như `addItems`.
 - **(b) Hoàn tiền có nên nạp chồng `addItem` với số lượng âm không?** Không nên. Vì số dương và số âm cùng kiểu `int` (không phải nạp chồng khác chữ ký), lại trái nghĩa *thêm món* và làm mất lớp kiểm tra từ chối `quantity <= 0` khi nhập sai; nên tách thành hàm riêng như `removeItem` hoặc `refundItem`.
+
+---
+
+## Phần 4: Truyền tham chiếu hằng `const&`
+
+- **Checkpoint 4A (`kmin::describe`):** Bọc chuỗi mô tả vào `describe(const Order& order)`, chạy ra `Items: 3, total: 82000 đồng`.
+- **Thí nghiệm 4A (ghi `order.itemCount = 0;` trong `describe`):** Lỗi xảy ra ngay lúc **biên dịch**: `error: assignment of member 'kmin::Order::itemCount' in read-only object`.
+- **Checkpoint 4B (`check(order, order, order)`):**
+  - `copy is original: false` (truyền theo giá trị tạo bản sao ở địa chỉ khác).
+  - `borrowed is original: true` (`const&` tham chiếu trực tiếp đến biến gốc của bên gọi).
+- **Thí nghiệm 4B (`addShotCopy` vs `addShotShared`):** Kết quả `Items: 2, total: 34000 đồng` — chỉ có **1 shot** từ `addShotShared` (`Order&`) được thêm; hai lần gọi `addShotCopy` (`Order`) chỉ sửa bản sao rồi mất đi mà trình biên dịch không cảnh báo.
+- **Hai lời hứa của `const&` với bên gọi:**
+  1. **Không sửa (`const`):** Hàm chỉ đọc dữ liệu, không làm thay đổi đối tượng gốc.
+  2. **Không sao chép (`&`):** Dùng trực tiếp đối tượng gốc qua tham chiếu, tránh tốn chi phí sao chép.
+- **Với kiểu `int`, có nên viết `const int&` không?** **Không nên.** `int` rất nhỏ (4 byte), sao chép trực tiếp vào thanh ghi nhanh hơn việc truyền địa chỉ tham chiếu (8 byte trên 64-bit) rồi phải đọc gián tiếp qua bộ nhớ.
