@@ -1,0 +1,1 @@
+g++ demo1.cpp -o demo1; .\demo1
